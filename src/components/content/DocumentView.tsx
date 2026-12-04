@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { FileText } from 'lucide-react';
+import { FileText, AlertTriangle } from 'lucide-react';
 import Markdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import remarkMath from 'remark-math';
@@ -16,6 +16,8 @@ import { useThemeStore } from '../../stores/themeStore';
 import { LinkRenderer } from './renderer/LinkRenderer';
 import { CodeRenderer } from './renderer/CodeRenderer';
 import { ImageRenderer } from './renderer/ImageRenderer';
+import { rehypeStripReservedProps } from './renderer/rehypeStripReservedProps';
+import { ErrorBoundary } from '../ui/ErrorBoundary';
 
 export const DocumentView: React.FC = () => {
   const selectedFile = useFileTreeStore((s) => s.selectedFile);
@@ -59,12 +61,24 @@ export const DocumentView: React.FC = () => {
     <div id="document-content" className="max-w-3xl mx-auto w-full animate-content-fadeIn">
       <div className={`prose max-w-none w-full ${isLight ? '' : 'prose-invert'}`}>
         {selectedFile.name.toLowerCase().endsWith('.md') ? (
-          <Markdown
-            remarkPlugins={[remarkGfm, remarkMath, remarkAlert, remarkEmoji]}
-            rehypePlugins={[rehypeRaw, rehypeKatex, rehypeHighlight, rehypeSlug]}
-            components={components}>
-            {content ?? ''}
-          </Markdown>
+          <ErrorBoundary
+            key={selectedFile.path}
+            fallback={
+              <div className="not-prose flex flex-col items-center justify-center py-16 text-center">
+                <div className={`w-16 h-16 rounded-full flex items-center justify-center mb-4 border ${isLight ? 'bg-slate-100 border-slate-200' : 'bg-slate-900 border-slate-800'}`}>
+                  <AlertTriangle size={32} className="text-amber-500" />
+                </div>
+                <p className="text-lg font-medium text-(--color-text-primary)">Failed to render this document</p>
+                <p className="text-sm text-slate-500">The file contains content that could not be displayed.</p>
+              </div>
+            }>
+            <Markdown
+              remarkPlugins={[remarkGfm, remarkMath, remarkAlert, remarkEmoji]}
+              rehypePlugins={[rehypeRaw, rehypeStripReservedProps, rehypeKatex, rehypeHighlight, rehypeSlug]}
+              components={components}>
+              {content ?? ''}
+            </Markdown>
+          </ErrorBoundary>
         ) : (
           <pre className={`p-4 rounded-lg overflow-x-auto border text-sm whitespace-pre-wrap ${isLight ? 'bg-slate-100 border-slate-200' : 'bg-slate-900 border-slate-800'}`}>
             <code className={isLight ? 'text-slate-700' : 'text-slate-300'}>{content}</code>
