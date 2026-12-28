@@ -1,8 +1,9 @@
 import { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import { LogOut, Settings, X, Trash2 } from 'lucide-react';
+import { LogOut, Settings, X, Trash2, Type } from 'lucide-react';
 import { useAuthStore } from '../../stores/authStore';
 import { useThemeStore } from '../../stores/themeStore';
+import { useFontStore } from '../../stores/fontStore';
 import { cacheService } from '../../services/cacheService';
 
 export const UserProfile: React.FC = () => {
@@ -10,6 +11,8 @@ export const UserProfile: React.FC = () => {
   const logout = useAuthStore.getState().logout;
   const theme = useThemeStore((s) => s.theme);
   const isLight = theme === 'light';
+  const fontFamily = useFontStore((s) => s.fontFamily);
+  const setFontFamily = useFontStore((s) => s.setFontFamily);
   const [showSettings, setShowSettings] = useState(false);
   const [confirmClear, setConfirmClear] = useState(false);
   const [cacheStats, setCacheStats] = useState<{ count: number; size: number } | null>(null);
@@ -90,6 +93,39 @@ export const UserProfile: React.FC = () => {
               </div>
 
               <div className="p-4 space-y-6">
+
+                {/* Appearance Section */}
+                <div>
+                  <h3 className={`text-xs font-semibold uppercase tracking-wider mb-3 px-1 ${isLight ? 'text-slate-400' : 'text-slate-500'}`}>Appearance</h3>
+
+                  <div className={`rounded-xl border p-3 ${isLight ? 'border-slate-200 bg-white' : 'border-slate-800 bg-slate-900/50'}`}>
+                    <div className="flex items-center gap-3 mb-3">
+                      <div className={`p-2 rounded-lg ${isLight ? 'bg-slate-100 text-slate-500' : 'bg-slate-800 text-slate-400'}`}>
+                        <Type size={18} />
+                      </div>
+                      <div className="text-left">
+                        <p className={`text-sm font-medium ${isLight ? 'text-slate-700' : 'text-slate-200'}`}>Font</p>
+                        <p className="text-xs text-slate-500">Comma-separated font names</p>
+                      </div>
+                    </div>
+
+                    <input
+                      type="text"
+                      value={fontFamily}
+                      onChange={(e) => setFontFamily(e.target.value)}
+                      placeholder="e.g. Yu Gothic, Meiryo"
+                      spellCheck={false}
+                      autoComplete="off"
+                      className={`w-full text-sm rounded-lg border px-3 py-2 transition-colors focus:outline-none focus:ring-2 focus:ring-indigo-500/50 ${isLight
+                          ? 'bg-white border-slate-300 text-slate-700 placeholder:text-slate-400'
+                          : 'bg-slate-950 border-slate-700 text-slate-200 placeholder:text-slate-600'
+                        }`}
+                    />
+                    <p className="text-xs text-slate-500 mt-2 px-1">
+                      Leave empty for the default. Fonts not installed on your device fall back automatically.
+                    </p>
+                  </div>
+                </div>
 
                 {/* Data Management Section */}
                 <div>

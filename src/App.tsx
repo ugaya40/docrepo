@@ -2,6 +2,8 @@ import { useEffect } from 'react';
 import { toast, Toaster } from 'sonner';
 import { useAuthStore } from './stores/authStore';
 import { useThemeStore } from './stores/themeStore';
+import { useFontStore } from './stores/fontStore';
+import { resolveFontFamily } from './lib/fonts';
 import { usePreferredColorScheme } from './hooks/usePreferredColorScheme';
 import { LoginScreen } from './components/auth/LoginScreen';
 import { MainApp } from './components/MainApp';
@@ -13,6 +15,7 @@ export default function App() {
   const theme = useThemeStore((s) => s.theme);
   const mode = useThemeStore((s) => s.mode);
   const setTheme = useThemeStore((s) => s.setTheme);
+  const fontFamily = useFontStore((s) => s.fontFamily);
   const preferredColorScheme = usePreferredColorScheme();
   usePrintSync();
 
@@ -21,6 +24,10 @@ export default function App() {
       setTheme(preferredColorScheme);
     }
   }, [mode, preferredColorScheme]);
+
+  useEffect(() => {
+    document.documentElement.style.setProperty('--font-sans', resolveFontFamily(fontFamily));
+  }, [fontFamily]);
 
   useEffect(() => {
 
